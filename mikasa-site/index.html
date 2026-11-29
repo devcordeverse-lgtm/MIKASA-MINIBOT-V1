@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0b17">
+<title>MIKASA MINI BOT — Connect</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0f0b17;--card:#1a1326;--card2:#120d1c;--line:#3a2d52;--tx:#f3eefc;--mut:#9a8fb0;--ac:#e0457b;--ok:#3ecf8e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#2a1840,var(--bg));font-family:system-ui,-apple-system,sans-serif;color:var(--tx);padding:16px 16px 40px}
+.w{max-width:460px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.lang button{background:#2a2038;color:var(--mut);border:0;padding:6px 12px;font-weight:700;cursor:pointer}
+.lang button:first-child{border-radius:8px 0 0 8px}.lang button:last-child{border-radius:0 8px 8px 0}
+.lang button.on{background:var(--ac);color:#fff}
+.tag{font-size:11px;letter-spacing:2px;color:var(--mut)}
+h1{margin:6px 0 4px;font-size:32px;letter-spacing:1px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 10px 40px #0006}
+h2{margin:0 0 4px;font-size:18px}.card>p{margin:0 0 14px;color:var(--mut);font-size:13px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:6px}
+select,input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px}
+.row{display:flex;gap:8px;margin-bottom:10px}.row select{flex:0 0 46%}
+.btn{width:100%;margin-top:6px;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:var(--ac)}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.btn:disabled{opacity:.5}
+.or{text-align:center;color:var(--mut);font-size:12px;margin:10px 0 4px}
+.out{margin-top:16px;text-align:center}
+.code{font-size:30px;letter-spacing:4px;font-weight:800;background:var(--card2);border-radius:12px;padding:16px;user-select:all}
+#qr{display:inline-block;background:#fff;padding:12px;border-radius:12px}
+.msg{font-size:14px;margin-top:10px}.err{color:#ff6b6b}.ok{color:var(--ok)}
+ol{font-size:13px;color:var(--mut);padding-left:18px;margin:14px 0 0}
+.stat{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#777;margin-right:8px}
+.dot.on{background:var(--ok)}.dot.off{background:#ff6b6b}
+.links a{color:var(--tx);text-decoration:none;display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+.foot{text-align:center;color:var(--mut);font-size:11px;letter-spacing:1px;margin-top:20px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top">
+    <div class="tag">MULTI-SESSION PLATFORM</div>
+    <div class="lang"><button id="en">EN</button><button id="fr" class="on">FR</button></div>
+  </div>
+
+  <h1>🌸 MIKASA</h1>
+  <p class="sub" data-i="sub"></p>
+
+  <div class="card">
+    <h2 data-i="h"></h2>
+    <p data-i="p"></p>
+    <label data-i="num"></label>
+    <div class="row">
+      <select id="cc"></select>
+      <input id="phone" type="tel" inputmode="numeric" placeholder="90 00 00 00">
+    </div>
+    <button class="btn" id="gp" data-i="gen"></button>
+    <div class="out hide" id="po"></div>
+    <div class="or" data-i="or"></div>
+    <button class="btn alt" id="gq" data-i="qrbtn"></button>
+    <div class="out hide" id="qo"></div>
+    <ol data-i="steps" data-html="1"></ol>
+  </div>
+
+  <div class="card">
+    <h2 data-i="act"></h2>
+    <p data-i="actp"></p>
+    <div class="stat"><span><span class="dot" id="dot"></span><span data-i="status"></span></span><b id="st">—</b></div>
+    <div class="stat" style="margin-top:10px"><span data-i="total"></span><b id="tot">—</b></div>
+  </div>
+
+  <div class="card links">
+    <h2 data-i="contact"></h2>
+    <a id="lw" href="#" target="_blank" rel="noopener">WhatsApp ↗</a>
+    <a id="lt" href="#" target="_blank" rel="noopener">Telegram ↗</a>
+  </div>
+
+  <div class="foot">MIKASA MINI BOT · BY CØDEVERSE</div>
+</div>
+
+<script>
+/* ══ CONFIGURATION ══ */
+// Le site passe par le relais /api/relay (Vercel), qui contacte le panel (voir PANEL_URL sur Vercel)
+const RELAY = "/api/relay";
+// Liens de contact (laisse "" pour les cacher)
+const CONTACT_WA = "";   // ex: https://wa.me/509XXXXXXXX
+const CONTACT_TG = "";   // ex: https://t.me/ton_user
+
+const COUNTRIES = [
+["🇭🇹","Haïti / Haiti","509"],["🇧🇯","Bénin","229"],["🇫🇷","France","33"],["🇺🇸","USA / Canada","1"],
+["🇩🇴","Rép. dominicaine","1809"],["🇬🇧","UK","44"],["🇳🇬","Nigeria","234"],["🇬🇭","Ghana","233"],
+["🇨🇮","Côte d'Ivoire","225"],["🇸🇳","Sénégal","221"],["🇹🇬","Togo","228"],["🇨🇲","Cameroun","237"],
+["🇨🇩","RD Congo","243"],["🇲🇦","Maroc","212"],["🇩🇿","Algérie","213"],["🇹🇳","Tunisie","216"],
+["🇰🇪","Kenya","254"],["🇿🇦","Afrique du Sud","27"],["🇧🇷","Brésil","55"],["🇲🇽","Mexique","52"],
+["🇪🇸","Espagne","34"],["🇮🇹","Italie","39"],["🇩🇪","Allemagne","49"],["🇮🇳","Inde","91"],
+["🇵🇰","Pakistan","92"],["🇮🇩","Indonésie","62"],["🇵🇭","Philippines","63"],["🇹🇷","Turquie","90"],
+["🇸🇦","Arabie saoudite","966"],["🇦🇪","Émirats","971"],["🇪🇬","Égypte","20"],["🇲🇬","Madagascar","261"]
+];
+
+const T = {
+fr:{sub:"Connectez votre WhatsApp au bot.",h:"Connecter un numéro",p:"Connectez votre compte WhatsApp par code ou QR.",num:"Numéro WhatsApp",gen:"Générer le code de connexion",or:"OU",qrbtn:"Utiliser un QR code",
+steps:"<li>WhatsApp → Paramètres → Appareils connectés</li><li>« Connecter un appareil » → « Avec un numéro de téléphone »</li><li>Entrez le code (ou scannez le QR)</li>",
+act:"État du serveur",actp:"Sessions actuellement en ligne.",status:"Serveur",total:"Sessions actives",contact:"Contact",
+gening:"Génération…",bad:"Entrez un numéro valide.",codemsg:"Entrez ce code dans WhatsApp (valable ~1 min).",already:"✅ Ce numéro est déjà connecté.",unreach:"Serveur injoignable (il démarre peut-être, réessayez dans 30 s).",scan:"Scannez avec WhatsApp…",done:"✅ Connecté ! Votre bot est en ligne.",on:"En ligne",off:"Hors ligne"},
+en:{sub:"Connect your WhatsApp to the bot.",h:"Connect a number",p:"Link your WhatsApp account with a code or QR.",num:"WhatsApp number",gen:"Generate pairing code",or:"OR",qrbtn:"Use a QR code",
+steps:"<li>WhatsApp → Settings → Linked devices</li><li>“Link a device” → “Link with phone number”</li><li>Enter the code (or scan the QR)</li>",
+act:"Server status",actp:"Sessions currently online.",status:"Server",total:"Active sessions",contact:"Contact",
+gening:"Generating…",bad:"Enter a valid number.",codemsg:"Enter this code in WhatsApp (valid ~1 min).",already:"✅ This number is already connected.",unreach:"Server unreachable (it may be waking up, retry in 30 s).",scan:"Scan with WhatsApp…",done:"✅ Connected! Your bot is online.",on:"Online",off:"Offline"}
+};
+let L = (navigator.language||'fr').startsWith('en') ? 'en' : 'fr';
+const $ = id => document.getElementById(id);
+const show = (el, h) => { el.classList.remove('hide'); el.innerHTML = h; };
+
+function applyLang(){
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-i]').forEach(e => { const v = T[L][e.dataset.i]; e.dataset.html ? e.innerHTML = v : e.textContent = v; });
+  $('en').className = L==='en'?'on':''; $('fr').className = L==='fr'?'on':'';
+}
+$('en').onclick = () => { L='en'; applyLang(); }; $('fr').onclick = () => { L='fr'; applyLang(); };
+
+COUNTRIES.forEach(([f,n,c]) => { const o=document.createElement('option'); o.value=c; o.textContent=`${f} ${n} (+${c})`; $('cc').appendChild(o); });
+if(CONTACT_WA){ $('lw').href=CONTACT_WA; } else $('lw').classList.add('hide');
+if(CONTACT_TG){ $('lt').href=CONTACT_TG; } else $('lt').classList.add('hide');
+if(!CONTACT_WA && !CONTACT_TG) $('lw').closest('.card').classList.add('hide');
+applyLang();
+
+async function api(path){
+  const r = await fetch(RELAY + '?p=' + encodeURIComponent(path));
+  const j = await r.json().catch(()=>({error:'Bad response'}));
+  if(!r.ok && !j.error) j.error = 'Server error';
+  return j;
+}
+
+async function refresh(){
+  try{ const j = await api('/health'); $('dot').className='dot on'; $('st').textContent=T[L].on; $('tot').textContent=j.sessions ?? '—'; }
+  catch(e){ $('dot').className='dot off'; $('st').textContent=T[L].off; $('tot').textContent='—'; }
+}
+refresh(); setInterval(refresh, 30000);
+
+function fullNumber(){
+  let n = $('phone').value.replace(/\D/g,'').replace(/^0+/,'');
+  const cc = $('cc').value;
+  if(n.startsWith(cc)) n = n.slice(cc.length);   // évite le doublon si l'indicatif est déjà tapé
+  return cc + n;
+}
+
+$('gp').onclick = async () => {
+  const phone = fullNumber();
+  if(phone.length < 8) return show($('po'), `<div class="msg err">${T[L].bad}</div>`);
+  $('gp').disabled = true; show($('po'), `<div class="msg">${T[L].gening}</div>`);
+  try{
+    const j = await api('/pair?phone=' + phone);
+    if(j.code) show($('po'), `<div class="code">${j.code}</div><div class="msg">${T[L].codemsg}</div>`);
+    else if(j.connected) show($('po'), `<div class="msg ok">${T[L].already}</div>`);
+    else show($('po'), `<div class="msg err">${j.error || 'Error'}</div>`);
+  }catch(e){ show($('po'), `<div class="msg err">${T[L].unreach}</div>`); }
+  $('gp').disabled = false;
+};
+
+let timer;
+$('gq').onclick = async () => {
+  clearInterval(timer); $('gq').disabled = true;
+  show($('qo'), `<div class="msg">${T[L].gening}</div>`);
+  try{
+    const j = await api('/qr');
+    if(!j.qr){ show($('qo'), `<div class="msg err">${j.error || 'Error'}</div>`); $('gq').disabled=false; return; }
+    show($('qo'), `<div id="qr"></div><div class="msg">${T[L].scan}</div>`);
+    let last = '';
+    const draw = q => { if(q && q !== last){ last = q; $('qr').innerHTML=''; new QRCode($('qr'), {text:q, width:230, height:230}); } };
+    draw(j.qr);
+    timer = setInterval(async () => {
+      try{
+        const s = await api('/qr-status?id=' + j.id);
+        if(s.connected){ clearInterval(timer); show($('qo'), `<div class="msg ok">${T[L].done}<br>+${s.number}</div>`); $('gq').disabled=false; refresh(); }
+        else if(s.error){ clearInterval(timer); show($('qo'), `<div class="msg err">${s.error}</div>`); $('gq').disabled=false; }
+        else draw(s.qr);
+      }catch(e){}
+    }, 2000);
+  }catch(e){ show($('qo'), `<div class="msg err">${T[L].unreach}</div>`); $('gq').disabled=false; }
+};
+</script>
+</body>
+</html>
