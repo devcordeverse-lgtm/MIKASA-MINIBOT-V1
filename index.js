@@ -8,6 +8,7 @@
 import 'dotenv/config';
 import { startTelegramBot } from './telegram.js';
 import { startServer } from './server.js';
+import { startTunnel } from './tunnel.js';
 import { BOT_NAME, BOT_VERSION, DEV_NAME } from './commands.js';
 
 // ── GLOBAL CRASH GUARDS ─────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ if (!process.env.TELEGRAM_BOT_TOKEN) {
 }
 
 startServer();
+startTunnel();
 startTelegramBot().catch((err) => {
   console.error('❌ Fatal error:', err.message);
   process.exit(1);

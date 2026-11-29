@@ -7,10 +7,15 @@
 
 // Small HTTP server: /health (keep-alive ping) and /pair (used by the Netlify page).
 import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BOT_NAME, BOT_VERSION } from './commands.js';
 import { createSession, getSession, getAllSessions, startQrSession, getQrState, countPendingQr } from './whatsapp.js';
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.SERVER_PORT || process.env.PORT || 3000;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PAGE_FILE = path.join(__dirname, 'index.html');
 const HEADERS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 const send = (res, code, obj) => { res.writeHead(code, HEADERS); res.end(JSON.stringify(obj)); };
 
@@ -18,6 +23,14 @@ export function startServer() {
   const server = http.createServer(async (req, res) => {
     if (req.method === 'OPTIONS') { res.writeHead(204, { ...HEADERS, 'Access-Control-Allow-Methods': 'GET,OPTIONS' }); return res.end(); }
     const url = new URL(req.url, 'http://localhost');
+
+    // Page de connexion (site) servie directement par le bot
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      try {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(fs.readFileSync(PAGE_FILE));
+      } catch { /* pas d'index.html : on retombe sur le JSON de santé */ }
+    }
 
     if (url.pathname === '/' || url.pathname === '/health') {
       return send(res, 200, { status: 'ok', bot: BOT_NAME, version: BOT_VERSION, uptime: Math.round(process.uptime()), sessions: getAllSessions().length });
